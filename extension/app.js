@@ -526,6 +526,46 @@ function escapeHtml(value) {
 
 
 /* ----------------------------------------------------------------
+   TODO LIST - chrome.storage.local
+   ---------------------------------------------------------------- */
+
+async function getTodos() {
+  const { todos = [] } = await chrome.storage.local.get('todos');
+  return todos
+    .filter(t => t && t.text)
+    .sort((a, b) => Number(a.completed) - Number(b.completed) || (a.createdAt || '').localeCompare(b.createdAt || ''));
+}
+
+async function addTodo(text) {
+  const clean = String(text || '').trim();
+  if (!clean) return;
+
+  const todos = await getTodos();
+  todos.push({
+    id: `todo-${Date.now()}`,
+    text: clean,
+    createdAt: new Date().toISOString(),
+    completed: false,
+  });
+  await chrome.storage.local.set({ todos });
+}
+
+async function toggleTodo(id) {
+  const todos = await getTodos();
+  const todo = todos.find(t => t.id === id);
+  if (!todo) return;
+  todo.completed = !todo.completed;
+  todo.completedAt = todo.completed ? new Date().toISOString() : null;
+  await chrome.storage.local.set({ todos });
+}
+
+async function removeTodo(id) {
+  const todos = await getTodos();
+  await chrome.storage.local.set({ todos: todos.filter(t => t.id !== id) });
+}
+
+
+/* ----------------------------------------------------------------
    UI HELPERS
    ---------------------------------------------------------------- */
 
@@ -1344,6 +1384,37 @@ function renderFavoriteItem(item) {
     </div>`;
 }
 
+async function renderTodoRail() {
+  const list = document.getElementById('todoList');
+  const empty = document.getElementById('todoEmpty');
+  const countEl = document.getElementById('todoCount');
+  if (!list) return;
+
+  const todos = await getTodos();
+  const activeCount = todos.filter(t => !t.completed).length;
+  if (countEl) countEl.textContent = activeCount ? `${activeCount} open` : '';
+
+  if (todos.length === 0) {
+    list.innerHTML = '';
+    if (empty) empty.style.display = 'block';
+    return;
+  }
+
+  if (empty) empty.style.display = 'none';
+  list.innerHTML = todos.map(renderTodoItem).join('');
+}
+
+function renderTodoItem(todo) {
+  const safeId = escapeHtml(todo.id);
+  const safeText = escapeHtml(todo.text);
+  return `
+    <div class="todo-item${todo.completed ? ' completed' : ''}" data-todo-id="${safeId}">
+      <button class="todo-check" data-action="toggle-todo" data-todo-id="${safeId}" title="Toggle task"></button>
+      <div class="todo-text">${safeText}</div>
+      <button class="todo-remove" data-action="remove-todo" data-todo-id="${safeId}" title="Delete task">${ICONS.close}</button>
+    </div>`;
+}
+
 
 /* ----------------------------------------------------------------
    MAIN DASHBOARD RENDERER
@@ -1510,6 +1581,9 @@ async function renderStaticDashboard() {
   await seedProvidedStartMeFavorites();
   await renderFavoritesSection();
 
+  // --- Render local todo list ---
+  await renderTodoRail();
+
   // --- Render "Saved for Later" column ---
   await renderDeferredColumn();
 }
@@ -1558,6 +1632,23 @@ document.addEventListener('click', async (e) => {
     await removeFavorite(id);
     await renderFavoritesSection();
     showToast('Favorite removed');
+    return;
+  }
+
+  // ---- Todo actions ----
+  if (action === 'toggle-todo') {
+    const id = actionEl.dataset.todoId;
+    if (!id) return;
+    await toggleTodo(id);
+    await renderTodoRail();
+    return;
+  }
+
+  if (action === 'remove-todo') {
+    const id = actionEl.dataset.todoId;
+    if (!id) return;
+    await removeTodo(id);
+    await renderTodoRail();
     return;
   }
 
@@ -1862,6 +1953,17 @@ document.addEventListener('change', async (e) => {
     console.warn('[tab-out] Favorites import failed:', err);
     showToast('Import failed');
   }
+});
+
+document.addEventListener('submit', async (e) => {
+  if (e.target.id !== 'todoForm') return;
+  e.preventDefault();
+
+  const input = document.getElementById('todoInput');
+  const text = input ? input.value : '';
+  await addTodo(text);
+  if (input) input.value = '';
+  await renderTodoRail();
 });
 
 

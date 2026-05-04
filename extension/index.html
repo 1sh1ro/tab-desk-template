@@ -121,6 +121,20 @@
 
   </div><!-- end .dashboard-columns -->
 
+  <aside class="todo-rail" aria-label="Todo list">
+    <div class="section-header todo-header">
+      <h2>Todo</h2>
+      <div class="section-line"></div>
+      <div class="section-count" id="todoCount"></div>
+    </div>
+    <form class="todo-form" id="todoForm">
+      <input type="text" class="todo-input" id="todoInput" placeholder="Add a task..." autocomplete="off">
+      <button type="submit" class="todo-add" title="Add task">+</button>
+    </form>
+    <div class="todo-list" id="todoList"></div>
+    <div class="todo-empty" id="todoEmpty" style="display:none">Nothing pending.</div>
+  </aside>
+
   <!-- ================================================================
        FOOTER — global stats + refresh control
        ================================================================ -->
