@@ -28,6 +28,20 @@
     </div>
   </header>
 
+  <section class="favorites-section" id="favoritesSection" style="display:none">
+    <div class="section-header favorites-header">
+      <h2>Favorites</h2>
+      <div class="section-line"></div>
+      <div class="section-count" id="favoritesCount"></div>
+      <label class="action-btn favorites-import-btn" for="favoritesImportInput">Import</label>
+      <input type="file" id="favoritesImportInput" accept=".html,.htm,.json,.opml,.xml,.csv,.txt" hidden>
+    </div>
+    <div class="favorites-grid" id="favoritesGrid"></div>
+    <div class="favorites-empty" id="favoritesEmpty" style="display:none">
+      Export your start.me page, then import the file here.
+    </div>
+  </section>
+
   <!-- ================================================================
        TAB OUT DUPES BANNER — appears when you have extra Tab Out tabs open
        Hidden by default; app.js shows it when dupeTabOutCount > 1

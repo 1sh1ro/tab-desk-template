@@ -285,6 +285,247 @@ async function dismissSavedTab(id) {
 
 
 /* ----------------------------------------------------------------
+   FAVORITES - long-term imported bookmarks
+
+   start.me can export saved pages as bookmark-style HTML. The importer
+   also accepts OPML/XML, JSON, CSV, and plain text with URLs so it is
+   useful even if the export format changes.
+   ---------------------------------------------------------------- */
+
+async function getFavorites() {
+  const { favorites = [] } = await chrome.storage.local.get('favorites');
+  return favorites
+    .filter(f => f && f.url)
+    .sort((a, b) => (a.addedAt || '').localeCompare(b.addedAt || ''));
+}
+
+async function addFavoritesBatch(items) {
+  const favorites = await getFavorites();
+  const seen = new Set(favorites.map(f => normalizeUrlForDedupe(f.url)));
+  const now = Date.now();
+  const added = [];
+
+  for (const item of items) {
+    const normalized = normalizeImportedFavorite(item);
+    if (!normalized) continue;
+
+    const key = normalizeUrlForDedupe(normalized.url);
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    added.push({
+      id: `import-${now}-${added.length}`,
+      url: normalized.url,
+      title: normalized.title,
+      addedAt: new Date(now + added.length).toISOString(),
+    });
+  }
+
+  if (added.length > 0) {
+    await chrome.storage.local.set({ favorites: [...favorites, ...added] });
+  }
+
+  return { added: added.length, skipped: items.length - added.length };
+}
+
+async function removeFavorite(id) {
+  const favorites = await getFavorites();
+  await chrome.storage.local.set({
+    favorites: favorites.filter(f => f.id !== id),
+  });
+}
+
+const PROVIDED_STARTME_FAVORITES = [
+  { title: 'ChatGPT', url: 'https://chat.openai.com/' },
+  { title: 'Poe ChatGPT', url: 'https://poe.com/ChatGPT' },
+  { title: 'Coze Bot', url: 'https://www.coze.com/space/7338793985391083527/bot' },
+  { title: 'GitHub', url: 'https://github.com/' },
+  { title: 'Kimi', url: 'https://kimi.moonshot.cn/' },
+  { title: 'Perplexity', url: 'https://www.perplexity.ai/?login-source=loginButton' },
+  { title: 'Remix Ethereum IDE', url: 'https://remix.ethereum.org/#lang=zh&optimize=false&runs=200&evmVersion=null&version=soljson-v0.8.18+commit.87f61d96.js' },
+  { title: 'QQ Mail', url: 'https://wx.mail.qq.com/list/readtemplate?name=login_jump.html' },
+  { title: 'Gemini', url: 'https://gemini.google.com/app' },
+  { title: 'Google AI Studio', url: 'https://aistudio.google.com/prompts/new_chat' },
+  { title: 'NihongoHub Project', url: 'https://nihongohub-project.vercel.app/' },
+  { title: 'Zread', url: 'https://zread.ai/' },
+  { title: 'Z.ai Chat', url: 'https://chat.z.ai/' },
+  { title: 'Xiaohongshu Explore', url: 'https://www.xiaohongshu.com/explore' },
+  { title: 'Minara AI', url: 'https://minara.ai/zh/app/chat/7dd57954-fe2d-46a0-b417-505f87f290e1' },
+  { title: 'IKUUU Shop', url: 'https://ikuuu.pw/user/shop' },
+  { title: 'C3Pool Dashboard', url: 'https://c3pool.com/#/userFaceBoard/Dashboard' },
+  { title: 'Aliyun SWAS', url: 'https://swasnext.console.aliyun.com/servers/ap-southeast-1' },
+  { title: 'Aabyss CTF', url: 'http://ctf.aabyss.cn/' },
+  { title: 'EDISEC XJ', url: 'https://xj.edisec.net/' },
+  { title: 'Blackbox AI', url: 'https://www.blackbox.ai/' },
+  { title: 'CSDN', url: 'https://www.csdn.net/' },
+  { title: '1sh1ro', url: 'https://1sh1ro.github.io/' },
+  { title: 'Miku Tools', url: 'https://tools.miku.ac/' },
+  { title: 'Qwerty Learner', url: 'https://qwerty.liumingye.cn/' },
+  { title: 'AI Start', url: 'http://www.ai-start.com/dl2017/' },
+  { title: 'Yandex', url: 'https://yandex.ee/' },
+  { title: 'CTYun Console', url: 'https://console.ctyun.cn/compute/index/#/ecm/ecmList' },
+  { title: 'Guanxingyun Service', url: 'https://www.guanxingyun.com/servicedetail?id=19038' },
+  { title: 'HelloGitHub', url: 'https://hellogithub.com/' },
+  { title: 'DeepSeek Prompt Library', url: 'https://api-docs.deepseek.com/zh-cn/prompt-library/' },
+  { title: 'FMHY', url: 'https://fmhy.net/' },
+  { title: 'Nodepay Airdrop', url: 'https://gostake.io/airdrops/nodepay.html' },
+  { title: 'Mining Collection', url: 'https://www.lingluktw.com/2024/11/16/%e6%8c%82%e6%9c%ba%e6%8c%96%e7%9f%bf%e5%90%88%e9%9b%86/' },
+  { title: 'Python Data Analysis', url: 'https://pyda.apachecn.org/4/' },
+  { title: 'Gee Day 2', url: 'https://geektutu.com/post/gee-day2.html' },
+  { title: 'Azure Portal', url: 'https://portal.azure.com/#@2855020996qq.onmicrosoft.com/resource/subscriptions/af2ac876-ef1e-4fec-925d-d3f77e66bba7/resourceGroups/1216/providers/Microsoft.Bing/accounts/hydra/overview' },
+  { title: 'DeepSeek Chat', url: 'https://chat.deepseek.com/' },
+  { title: 'Gmail Inbox', url: 'https://mail.google.com/mail/u/0/#inbox' },
+  { title: 'Quant Wiki', url: 'https://quant-wiki.com/basic/finance/AAA%E4%BF%A1%E7%94%A8%E8%AF%84%E7%BA%A7_AAA%E4%BF%A1%E7%94%A8%E8%AF%84%E7%BA%A7_AAA/' },
+  { title: 'SiliconFlow Models', url: 'https://cloud.siliconflow.cn/models' },
+  { title: 'Tencent Yuanbao', url: 'https://yuanbao.tencent.com/chat/naQivTmsDa/768da822-ea8a-11ef-89b4-4e711bf83bb8' },
+  { title: 'Wotaku Wiki', url: 'https://wotaku.wiki/nonen#chinese' },
+  { title: 'IELTS Dictation', url: 'https://practise.coolielts.com/words/dictation' },
+  { title: 'Daily arXiv AI Enhanced', url: 'https://dw-dengwei.github.io/daily-arXiv-ai-enhanced/' },
+  { title: 'NotebookLM', url: 'https://notebooklm.google.com/notebook/7672b40a-a64d-4a45-b283-9d086ac9bbfb' },
+];
+
+async function seedProvidedStartMeFavorites() {
+  const key = 'providedStartMeFavoritesSeededV2';
+  const existing = await chrome.storage.local.get(key);
+  if (existing[key]) return;
+
+  await addFavoritesBatch(PROVIDED_STARTME_FAVORITES);
+  await chrome.storage.local.set({ [key]: true });
+}
+
+function normalizeImportedFavorite(item) {
+  if (!item || !item.url) return null;
+
+  let url = String(item.url).trim();
+  if (!url) return null;
+  if (/^www\./i.test(url)) url = `https://${url}`;
+
+  try {
+    const parsed = new URL(url);
+    if (!['http:', 'https:'].includes(parsed.protocol)) return null;
+    url = parsed.href;
+  } catch {
+    return null;
+  }
+
+  let title = String(item.title || '').replace(/\s+/g, ' ').trim();
+  if (!title) {
+    try { title = friendlyDomain(new URL(url).hostname) || url; }
+    catch { title = url; }
+  }
+
+  return { url, title };
+}
+
+function normalizeUrlForDedupe(url) {
+  try {
+    const parsed = new URL(url);
+    parsed.hash = '';
+    return parsed.href.replace(/\/$/, '').toLowerCase();
+  } catch {
+    return String(url || '').trim().toLowerCase();
+  }
+}
+
+function parseFavoritesImport(text, fileName = '') {
+  const trimmed = String(text || '').trim();
+  if (!trimmed) return [];
+
+  const lowerName = fileName.toLowerCase();
+  const parsers = lowerName.endsWith('.json')
+    ? [parseFavoritesFromJson, parseFavoritesFromMarkup, parseFavoritesFromText]
+    : [parseFavoritesFromMarkup, parseFavoritesFromJson, parseFavoritesFromText];
+
+  for (const parser of parsers) {
+    try {
+      const items = parser(trimmed);
+      if (items.length > 0) return items;
+    } catch {
+      // Try the next parser.
+    }
+  }
+  return [];
+}
+
+function parseFavoritesFromMarkup(text) {
+  const htmlDoc = new DOMParser().parseFromString(text, 'text/html');
+  const links = [...htmlDoc.querySelectorAll('a[href]')]
+    .map(a => ({ url: a.getAttribute('href'), title: a.textContent }));
+
+  if (links.length > 0) return links;
+
+  const xmlDoc = new DOMParser().parseFromString(text, 'text/xml');
+  if (xmlDoc.querySelector('parsererror')) return [];
+
+  return [...xmlDoc.querySelectorAll('outline,url,link,bookmark,item')]
+    .map(node => ({
+      url: node.getAttribute('url') ||
+           node.getAttribute('htmlUrl') ||
+           node.getAttribute('xmlUrl') ||
+           node.getAttribute('href') ||
+           (['url', 'link'].includes(node.tagName.toLowerCase()) ? node.textContent : '') ||
+           node.querySelector('url,link')?.textContent,
+      title: node.getAttribute('title') ||
+             node.getAttribute('text') ||
+             node.getAttribute('name') ||
+             node.querySelector('title')?.textContent,
+    }));
+}
+
+function parseFavoritesFromJson(text) {
+  const data = JSON.parse(text);
+  const items = [];
+
+  function walk(value) {
+    if (Array.isArray(value)) {
+      value.forEach(walk);
+      return;
+    }
+
+    if (!value || typeof value !== 'object') return;
+
+    const url = value.url || value.href || value.link || value.web_url;
+    if (url) {
+      items.push({
+        url,
+        title: value.title || value.name || value.label || value.text,
+      });
+    }
+
+    Object.values(value).forEach(walk);
+  }
+
+  walk(data);
+  return items;
+}
+
+function parseFavoritesFromText(text) {
+  return text
+    .split(/\r?\n/)
+    .flatMap(line => {
+      const urls = line.match(/https?:\/\/[^\s"',<>]+|www\.[^\s"',<>]+/gi) || [];
+      return urls.map(url => {
+        const title = line
+          .replace(url, '')
+          .replace(/[,"\t|]+/g, ' ')
+          .trim();
+        return { url, title };
+      });
+    });
+}
+
+function escapeHtml(value) {
+  return String(value || '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  }[ch]));
+}
+
+
+/* ----------------------------------------------------------------
    UI HELPERS
    ---------------------------------------------------------------- */
 
@@ -1005,6 +1246,57 @@ function renderArchiveItem(item) {
 
 
 /* ----------------------------------------------------------------
+   FAVORITES - Render Imported Links
+   ---------------------------------------------------------------- */
+
+async function renderFavoritesSection() {
+  const section = document.getElementById('favoritesSection');
+  const grid = document.getElementById('favoritesGrid');
+  const countEl = document.getElementById('favoritesCount');
+  const empty = document.getElementById('favoritesEmpty');
+
+  if (!section || !grid) return;
+
+  const favorites = await getFavorites();
+  section.style.display = 'block';
+
+  if (favorites.length === 0) {
+    grid.style.display = 'none';
+    if (empty) empty.style.display = 'block';
+    if (countEl) countEl.textContent = '0 links';
+    return;
+  }
+
+  grid.style.display = 'grid';
+  if (empty) empty.style.display = 'none';
+  if (countEl) countEl.textContent = `${favorites.length} link${favorites.length !== 1 ? 's' : ''}`;
+  grid.innerHTML = favorites.map(renderFavoriteItem).join('');
+}
+
+function renderFavoriteItem(item) {
+  let domain = '';
+  try { domain = new URL(item.url).hostname.replace(/^www\./, ''); } catch {}
+  const faviconUrl = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=32`;
+  const title = escapeHtml(item.title || item.url);
+  const url = escapeHtml(item.url);
+  const safeId = escapeHtml(item.id);
+  const safeDomain = escapeHtml(domain);
+
+  return `
+    <div class="favorite-card" data-favorite-id="${safeId}">
+      <a class="favorite-link" href="${url}" target="_blank" rel="noopener" title="${title}">
+        <img class="favorite-favicon" src="${faviconUrl}" alt="" onerror="this.style.display='none'">
+        <span class="favorite-title">${title}</span>
+        <span class="favorite-domain">${safeDomain}</span>
+      </a>
+      <button class="favorite-remove" data-action="remove-favorite" data-favorite-id="${safeId}" title="Remove">
+        ${ICONS.close}
+      </button>
+    </div>`;
+}
+
+
+/* ----------------------------------------------------------------
    MAIN DASHBOARD RENDERER
    ---------------------------------------------------------------- */
 
@@ -1164,6 +1456,10 @@ async function renderStaticDashboard() {
   // --- Check for duplicate Tab Out tabs ---
   checkTabOutDupes();
 
+  // --- Render imported long-term favorites ---
+  await seedProvidedStartMeFavorites();
+  await renderFavoritesSection();
+
   // --- Render "Saved for Later" column ---
   await renderDeferredColumn();
 }
@@ -1199,6 +1495,19 @@ document.addEventListener('click', async (e) => {
       setTimeout(() => { banner.style.display = 'none'; banner.style.opacity = '1'; }, 400);
     }
     showToast('Closed extra Tab Out tabs');
+    return;
+  }
+
+  // ---- Remove an imported favorite ----
+  if (action === 'remove-favorite') {
+    e.preventDefault();
+    e.stopPropagation();
+    const id = actionEl.dataset.favoriteId;
+    if (!id) return;
+
+    await removeFavorite(id);
+    await renderFavoritesSection();
+    showToast('Favorite removed');
     return;
   }
 
@@ -1472,6 +1781,36 @@ document.addEventListener('input', async (e) => {
       || '<div style="font-size:12px;color:var(--muted);padding:8px 0">No results</div>';
   } catch (err) {
     console.warn('[tab-out] Archive search failed:', err);
+  }
+});
+
+// ---- Favorites import - reads start.me/bookmark export files locally ----
+document.addEventListener('change', async (e) => {
+  if (e.target.id !== 'favoritesImportInput') return;
+
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+
+  try {
+    const text = await file.text();
+    const parsed = parseFavoritesImport(text, file.name);
+    if (parsed.length === 0) {
+      showToast('No links found in that file');
+      return;
+    }
+
+    const result = await addFavoritesBatch(parsed);
+    await renderFavoritesSection();
+
+    if (result.added > 0) {
+      showToast(`Imported ${result.added} link${result.added !== 1 ? 's' : ''}`);
+    } else {
+      showToast('All links were already imported');
+    }
+  } catch (err) {
+    console.warn('[tab-out] Favorites import failed:', err);
+    showToast('Import failed');
   }
 });
 
