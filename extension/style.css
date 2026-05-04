@@ -16,7 +16,7 @@
   --status-active: #3d7a4a;
   --status-cooling: #b8892e;
   --status-abandoned: #b35a5a;
-  --card-bg: rgba(255, 253, 249, 0.78);
+  --card-bg: rgba(255, 253, 249, 0.46);
   --panel-bg: rgba(255, 253, 249, 0.7);
   --glass-border: rgba(255, 255, 255, 0.52);
   --shadow: rgba(26, 22, 19, 0.14);
@@ -344,7 +344,7 @@ header {
 
 .mission-card {
   background: var(--card-bg);
-  border: 1px solid var(--glass-border);
+  border: 1px solid rgba(255, 255, 255, 0.36);
   border-radius: 8px;
   padding: 16px 18px;
   display: flex;
@@ -356,7 +356,7 @@ header {
   overflow: hidden;
   break-inside: avoid;       /* don't split a card across columns */
   margin-bottom: 12px;       /* vertical spacing (replaces grid gap) */
-  backdrop-filter: blur(16px) saturate(1.08);
+  backdrop-filter: blur(10px) saturate(1.04);
 }
 
 /* Colored top border instead of side bar for grid cards */
@@ -375,7 +375,7 @@ header {
 .mission-card.has-neutral-bar::before { background: var(--warm-gray); }
 
 .mission-card:hover {
-  box-shadow: 0 14px 32px var(--shadow);
+  box-shadow: 0 10px 24px rgba(26, 22, 19, 0.1);
   transform: translateY(-1px);
 }
 
@@ -577,7 +577,7 @@ header {
 }
 
 .page-chip.clickable:hover {
-  background: rgba(200, 113, 58, 0.04);
+  background: rgba(255, 253, 249, 0.26);
 }
 
 /* "+N more" overflow chip */
