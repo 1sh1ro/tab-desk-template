@@ -754,6 +754,55 @@ function getDateDisplay() {
   });
 }
 
+function renderClockAndCalendar() {
+  const now = new Date();
+  const timeEl = document.getElementById('timeNow');
+  const zoneEl = document.getElementById('timeZoneLabel');
+  const calendarEl = document.getElementById('miniCalendar');
+
+  if (timeEl) {
+    timeEl.textContent = now.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
+  }
+
+  if (zoneEl) {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local time';
+    zoneEl.textContent = zone.replace('_', ' ');
+  }
+
+  if (!calendarEl) return;
+
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const today = now.getDate();
+  const monthName = now.toLocaleDateString('en-US', { month: 'long' });
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const firstDay = new Date(year, month, 1).getDay();
+  const cells = [];
+
+  for (let i = 0; i < firstDay; i++) {
+    cells.push('<span class="calendar-day muted"></span>');
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    cells.push(`<span class="calendar-day${day === today ? ' today' : ''}">${day}</span>`);
+  }
+
+  calendarEl.innerHTML = `
+    <div class="calendar-top">
+      <span>${monthName}</span>
+      <span>${year}</span>
+    </div>
+    <div class="calendar-weekdays">
+      <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+    </div>
+    <div class="calendar-grid">${cells.join('')}</div>
+  `;
+}
+
 
 /* ----------------------------------------------------------------
    DOMAIN & TITLE CLEANUP HELPERS
@@ -1317,6 +1366,7 @@ async function renderStaticDashboard() {
   const dateEl     = document.getElementById('dateDisplay');
   if (greetingEl) greetingEl.textContent = getGreeting();
   if (dateEl)     dateEl.textContent     = getDateDisplay();
+  renderClockAndCalendar();
 
   // --- Fetch tabs ---
   await fetchOpenTabs();
@@ -1819,3 +1869,4 @@ document.addEventListener('change', async (e) => {
    INITIALIZE
    ---------------------------------------------------------------- */
 renderDashboard();
+setInterval(renderClockAndCalendar, 30000);
