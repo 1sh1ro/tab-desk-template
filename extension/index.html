@@ -3,11 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tab Out</title>
-
-  <!-- Google Fonts: Newsreader (for headings/numbers) + DM Sans (for body text) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <title>Tab Desk</title>
 
   <link rel="stylesheet" href="style.css">
 </head>
@@ -133,6 +129,19 @@
   </div><!-- end .dashboard-columns -->
 
   <aside class="todo-rail" aria-label="Todo list">
+    <section class="customize-panel">
+      <div class="section-header todo-header">
+        <h2>Customize</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="customize-actions">
+        <label class="customize-btn" for="favoritesImportInput">Import bookmarks</label>
+        <label class="customize-btn" for="backgroundImageInput">Set background</label>
+        <button type="button" class="customize-btn subtle" data-action="reset-background">Reset background</button>
+        <input type="file" id="backgroundImageInput" accept="image/*" hidden>
+      </div>
+    </section>
+
     <div class="section-header todo-header">
       <h2>Todo</h2>
       <div class="section-line"></div>
@@ -157,7 +166,7 @@
       </div>
     </div>
     <div class="last-refresh">
-      <span style="color: var(--muted); font-size: 11px;"><a href="https://github.com/zarazhangrui/tab-out" target="_top" style="color: var(--muted); text-decoration: underline; text-underline-offset: 2px;">Tab Out</a> by <a href="https://x.com/zarazhangrui" target="_top" style="color: var(--muted); text-decoration: underline; text-underline-offset: 2px;">Zara</a></span>
+      <span style="color: var(--muted); font-size: 11px;">Tab Desk · local-first new tab dashboard</span>
     </div>
   </footer>
 

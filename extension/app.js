@@ -335,64 +335,6 @@ async function removeFavorite(id) {
   });
 }
 
-const PROVIDED_STARTME_FAVORITES = [
-  { title: 'ChatGPT', url: 'https://chat.openai.com/' },
-  { title: 'Poe ChatGPT', url: 'https://poe.com/ChatGPT' },
-  { title: 'Coze Bot', url: 'https://www.coze.com/space/7338793985391083527/bot' },
-  { title: 'GitHub', url: 'https://github.com/' },
-  { title: 'Kimi', url: 'https://kimi.moonshot.cn/' },
-  { title: 'Perplexity', url: 'https://www.perplexity.ai/?login-source=loginButton' },
-  { title: 'Remix Ethereum IDE', url: 'https://remix.ethereum.org/#lang=zh&optimize=false&runs=200&evmVersion=null&version=soljson-v0.8.18+commit.87f61d96.js' },
-  { title: 'QQ Mail', url: 'https://wx.mail.qq.com/list/readtemplate?name=login_jump.html' },
-  { title: 'Gemini', url: 'https://gemini.google.com/app' },
-  { title: 'Google AI Studio', url: 'https://aistudio.google.com/prompts/new_chat' },
-  { title: 'NihongoHub Project', url: 'https://nihongohub-project.vercel.app/' },
-  { title: 'Zread', url: 'https://zread.ai/' },
-  { title: 'Z.ai Chat', url: 'https://chat.z.ai/' },
-  { title: 'Xiaohongshu Explore', url: 'https://www.xiaohongshu.com/explore' },
-  { title: 'Minara AI', url: 'https://minara.ai/zh/app/chat/7dd57954-fe2d-46a0-b417-505f87f290e1' },
-  { title: 'IKUUU Shop', url: 'https://ikuuu.pw/user/shop' },
-  { title: 'C3Pool Dashboard', url: 'https://c3pool.com/#/userFaceBoard/Dashboard' },
-  { title: 'Aliyun SWAS', url: 'https://swasnext.console.aliyun.com/servers/ap-southeast-1' },
-  { title: 'Aabyss CTF', url: 'http://ctf.aabyss.cn/' },
-  { title: 'EDISEC XJ', url: 'https://xj.edisec.net/' },
-  { title: 'Blackbox AI', url: 'https://www.blackbox.ai/' },
-  { title: 'CSDN', url: 'https://www.csdn.net/' },
-  { title: '1sh1ro', url: 'https://1sh1ro.github.io/' },
-  { title: 'Miku Tools', url: 'https://tools.miku.ac/' },
-  { title: 'Qwerty Learner', url: 'https://qwerty.liumingye.cn/' },
-  { title: 'AI Start', url: 'http://www.ai-start.com/dl2017/' },
-  { title: 'Yandex', url: 'https://yandex.ee/' },
-  { title: 'CTYun Console', url: 'https://console.ctyun.cn/compute/index/#/ecm/ecmList' },
-  { title: 'Guanxingyun Service', url: 'https://www.guanxingyun.com/servicedetail?id=19038' },
-  { title: 'HelloGitHub', url: 'https://hellogithub.com/' },
-  { title: 'DeepSeek Prompt Library', url: 'https://api-docs.deepseek.com/zh-cn/prompt-library/' },
-  { title: 'FMHY', url: 'https://fmhy.net/' },
-  { title: 'Nodepay Airdrop', url: 'https://gostake.io/airdrops/nodepay.html' },
-  { title: 'Mining Collection', url: 'https://www.lingluktw.com/2024/11/16/%e6%8c%82%e6%9c%ba%e6%8c%96%e7%9f%bf%e5%90%88%e9%9b%86/' },
-  { title: 'Python Data Analysis', url: 'https://pyda.apachecn.org/4/' },
-  { title: 'Gee Day 2', url: 'https://geektutu.com/post/gee-day2.html' },
-  { title: 'Azure Portal', url: 'https://portal.azure.com/#@2855020996qq.onmicrosoft.com/resource/subscriptions/af2ac876-ef1e-4fec-925d-d3f77e66bba7/resourceGroups/1216/providers/Microsoft.Bing/accounts/hydra/overview' },
-  { title: 'DeepSeek Chat', url: 'https://chat.deepseek.com/' },
-  { title: 'Gmail Inbox', url: 'https://mail.google.com/mail/u/0/#inbox' },
-  { title: 'Quant Wiki', url: 'https://quant-wiki.com/basic/finance/AAA%E4%BF%A1%E7%94%A8%E8%AF%84%E7%BA%A7_AAA%E4%BF%A1%E7%94%A8%E8%AF%84%E7%BA%A7_AAA/' },
-  { title: 'SiliconFlow Models', url: 'https://cloud.siliconflow.cn/models' },
-  { title: 'Tencent Yuanbao', url: 'https://yuanbao.tencent.com/chat/naQivTmsDa/768da822-ea8a-11ef-89b4-4e711bf83bb8' },
-  { title: 'Wotaku Wiki', url: 'https://wotaku.wiki/nonen#chinese' },
-  { title: 'IELTS Dictation', url: 'https://practise.coolielts.com/words/dictation' },
-  { title: 'Daily arXiv AI Enhanced', url: 'https://dw-dengwei.github.io/daily-arXiv-ai-enhanced/' },
-  { title: 'NotebookLM', url: 'https://notebooklm.google.com/notebook/7672b40a-a64d-4a45-b283-9d086ac9bbfb' },
-];
-
-async function seedProvidedStartMeFavorites() {
-  const key = 'providedStartMeFavoritesSeededV2';
-  const existing = await chrome.storage.local.get(key);
-  if (existing[key]) return;
-
-  await addFavoritesBatch(PROVIDED_STARTME_FAVORITES);
-  await chrome.storage.local.set({ [key]: true });
-}
-
 function normalizeImportedFavorite(item) {
   if (!item || !item.url) return null;
 
@@ -524,6 +466,13 @@ function escapeHtml(value) {
   }[ch]));
 }
 
+function domainInitial(domain, fallback = '?') {
+  const clean = String(domain || fallback || '?')
+    .replace(/^www\./, '')
+    .trim();
+  return escapeHtml((clean[0] || '?').toUpperCase());
+}
+
 
 /* ----------------------------------------------------------------
    TODO LIST - chrome.storage.local
@@ -562,6 +511,67 @@ async function toggleTodo(id) {
 async function removeTodo(id) {
   const todos = await getTodos();
   await chrome.storage.local.set({ todos: todos.filter(t => t.id !== id) });
+}
+
+
+/* ----------------------------------------------------------------
+   BACKGROUND CUSTOMIZATION
+   ---------------------------------------------------------------- */
+
+async function applyStoredBackground() {
+  const { customBackground = '' } = await chrome.storage.local.get('customBackground');
+  if (customBackground) {
+    document.documentElement.style.setProperty('--background-image', `url("${customBackground}") center center / cover no-repeat fixed`);
+  } else {
+    document.documentElement.style.removeProperty('--background-image');
+  }
+}
+
+function loadImageFromFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read image'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Could not load image'));
+      img.onload = () => resolve(img);
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function compressBackgroundImage(file) {
+  const img = await loadImageFromFile(file);
+  const maxSide = 1920;
+  const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+  const width = Math.max(1, Math.round(img.width * scale));
+  const height = Math.max(1, Math.round(img.height * scale));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0, width, height);
+  return canvas.toDataURL('image/jpeg', 0.84);
+}
+
+async function saveCustomBackground(file) {
+  if (!file || !file.type.startsWith('image/')) {
+    showToast('Choose an image file');
+    return;
+  }
+
+  const dataUrl = await compressBackgroundImage(file);
+  await chrome.storage.local.set({ customBackground: dataUrl });
+  await applyStoredBackground();
+  showToast('Background updated');
+}
+
+async function resetCustomBackground() {
+  await chrome.storage.local.remove('customBackground');
+  await applyStoredBackground();
+  showToast('Background reset');
 }
 
 
@@ -1170,9 +1180,8 @@ function buildOverflowChips(hiddenTabs, urlCounts = {}) {
     const safeTitle = label.replace(/"/g, '&quot;');
     let domain = '';
     try { domain = new URL(tab.url).hostname; } catch {}
-    const faviconUrl = domain ? `https://www.google.com/s2/favicons?domain=${domain}&sz=16` : '';
     return `<div class="page-chip clickable${chipClass}" data-action="focus-tab" data-tab-url="${safeUrl}" title="${safeTitle}">
-      ${faviconUrl ? `<img class="chip-favicon" src="${faviconUrl}" alt="" onerror="this.style.display='none'">` : ''}
+      <span class="chip-favicon favicon-letter">${domainInitial(domain, label)}</span>
       <span class="chip-text">${label}</span>${dupeTag}
       <div class="chip-actions">
         <button class="chip-action chip-save" data-action="defer-single-tab" data-tab-url="${safeUrl}" data-tab-title="${safeTitle}" title="Save for later">
@@ -1251,9 +1260,8 @@ function renderDomainCard(group) {
     const safeTitle = label.replace(/"/g, '&quot;');
     let domain = '';
     try { domain = new URL(tab.url).hostname; } catch {}
-    const faviconUrl = domain ? `https://www.google.com/s2/favicons?domain=${domain}&sz=16` : '';
     return `<div class="page-chip clickable${chipClass}" data-action="focus-tab" data-tab-url="${safeUrl}" title="${safeTitle}">
-      ${faviconUrl ? `<img class="chip-favicon" src="${faviconUrl}" alt="" onerror="this.style.display='none'">` : ''}
+      <span class="chip-favicon favicon-letter">${domainInitial(domain, label)}</span>
       <span class="chip-text">${label}</span>${dupeTag}
       <div class="chip-actions">
         <button class="chip-action chip-save" data-action="defer-single-tab" data-tab-url="${safeUrl}" data-tab-title="${safeTitle}" title="Save for later">
@@ -1369,7 +1377,6 @@ async function renderDeferredColumn() {
 function renderDeferredItem(item) {
   let domain = '';
   try { domain = new URL(item.url).hostname.replace(/^www\./, ''); } catch {}
-  const faviconUrl = `https://www.google.com/s2/favicons?domain=${domain}&sz=16`;
   const ago = timeAgo(item.savedAt);
 
   return `
@@ -1377,7 +1384,7 @@ function renderDeferredItem(item) {
       <input type="checkbox" class="deferred-checkbox" data-action="check-deferred" data-deferred-id="${item.id}">
       <div class="deferred-info">
         <a href="${item.url}" target="_blank" rel="noopener" class="deferred-title" title="${(item.title || '').replace(/"/g, '&quot;')}">
-          <img src="${faviconUrl}" alt="" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px" onerror="this.style.display='none'">${item.title || item.url}
+          <span class="inline-favicon">${domainInitial(domain, item.title || item.url)}</span>${item.title || item.url}
         </a>
         <div class="deferred-meta">
           <span>${domain}</span>
@@ -1438,7 +1445,6 @@ async function renderFavoritesSection() {
 function renderFavoriteItem(item) {
   let domain = '';
   try { domain = new URL(item.url).hostname.replace(/^www\./, ''); } catch {}
-  const faviconUrl = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=32`;
   const title = escapeHtml(item.title || item.url);
   const url = escapeHtml(item.url);
   const safeId = escapeHtml(item.id);
@@ -1447,7 +1453,7 @@ function renderFavoriteItem(item) {
   return `
     <div class="favorite-card" data-favorite-id="${safeId}">
       <a class="favorite-link" href="${url}" target="_blank" rel="noopener" title="${title}">
-        <img class="favorite-favicon" src="${faviconUrl}" alt="" onerror="this.style.display='none'">
+        <span class="favorite-favicon favicon-letter">${domainInitial(domain, item.title || item.url)}</span>
         <span class="favorite-title">${title}</span>
         <span class="favorite-domain">${safeDomain}</span>
       </a>
@@ -1505,6 +1511,8 @@ function renderTodoItem(todo) {
  * 6. Renders the "Saved for Later" checklist
  */
 async function renderStaticDashboard() {
+  await applyStoredBackground();
+
   // --- Header ---
   const greetingEl = document.getElementById('greeting');
   const dateEl     = document.getElementById('dateDisplay');
@@ -1651,7 +1659,6 @@ async function renderStaticDashboard() {
   checkTabOutDupes();
 
   // --- Render imported long-term favorites ---
-  await seedProvidedStartMeFavorites();
   await renderFavoritesSection();
 
   // --- Render local todo list ---
@@ -1716,6 +1723,11 @@ document.addEventListener('click', async (e) => {
     await removeFavorite(id);
     await renderFavoritesSection();
     showToast('Favorite removed');
+    return;
+  }
+
+  if (action === 'reset-background') {
+    await resetCustomBackground();
     return;
   }
 
@@ -2054,6 +2066,20 @@ document.addEventListener('input', async (e) => {
 
 // ---- Favorites import - reads start.me/bookmark export files locally ----
 document.addEventListener('change', async (e) => {
+  if (e.target.id === 'backgroundImageInput') {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+
+    try {
+      await saveCustomBackground(file);
+    } catch (err) {
+      console.warn('[tab-out] Background update failed:', err);
+      showToast('Background update failed');
+    }
+    return;
+  }
+
   if (e.target.id !== 'favoritesImportInput') return;
 
   const file = e.target.files && e.target.files[0];

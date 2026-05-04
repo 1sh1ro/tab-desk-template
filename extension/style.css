@@ -20,6 +20,7 @@
   --panel-bg: rgba(255, 253, 249, 0.7);
   --glass-border: rgba(255, 255, 255, 0.52);
   --shadow: rgba(26, 22, 19, 0.14);
+  --background-image: linear-gradient(135deg, #f8f5f0 0%, #efe7dc 48%, #d9e2d6 100%);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -28,7 +29,7 @@ body {
   font-family: 'DM Sans', sans-serif;
   background:
     linear-gradient(90deg, rgba(248, 245, 240, 0.92) 0%, rgba(248, 245, 240, 0.68) 38%, rgba(248, 245, 240, 0.2) 100%),
-    url("assets/yeji.jpg") center center / cover no-repeat fixed,
+    var(--background-image),
     var(--paper);
   color: var(--ink);
   min-height: 100vh;
@@ -646,6 +647,32 @@ header {
   border-radius: 2px;
 }
 
+.favicon-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(26, 22, 19, 0.1);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.inline-favicon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  border-radius: 3px;
+  vertical-align: -2px;
+  background: rgba(26, 22, 19, 0.1);
+  color: var(--ink);
+  font-size: 8px;
+  font-weight: 700;
+}
+
 /* Title text — wraps naturally, no truncation */
 .chip-text {
   flex: 1;
@@ -982,6 +1009,7 @@ footer {
   height: 42px;
   border-radius: 10px;
   box-shadow: 0 2px 8px rgba(26, 22, 19, 0.1);
+  font-size: 18px;
 }
 
 .favorite-title {
@@ -1334,6 +1362,42 @@ footer { animation: fadeUp 0.5s ease 0.65s both; }
   box-shadow: 0 14px 40px rgba(26, 22, 19, 0.12);
   backdrop-filter: blur(18px) saturate(1.1);
   padding: 16px;
+}
+
+.customize-panel {
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.32);
+}
+
+.customize-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.customize-btn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-sage);
+  background: rgba(90, 122, 98, 0.12);
+  border: 1px solid rgba(90, 122, 98, 0.28);
+  border-radius: 6px;
+  padding: 9px 10px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.customize-btn:hover {
+  background: rgba(90, 122, 98, 0.18);
+  border-color: rgba(90, 122, 98, 0.48);
+}
+
+.customize-btn.subtle {
+  color: var(--muted);
+  background: rgba(255, 253, 249, 0.36);
+  border-color: var(--glass-border);
 }
 
 .todo-header {
