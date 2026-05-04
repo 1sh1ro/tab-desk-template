@@ -88,7 +88,10 @@
         </div>
         <div class="mini-calendar" id="miniCalendar"></div>
         <div class="deadline-editor" id="deadlineEditor" style="display:none">
-          <div class="deadline-editor-title" id="deadlineEditorTitle"></div>
+          <div class="deadline-editor-top">
+            <div class="deadline-editor-title" id="deadlineEditorTitle"></div>
+            <button type="button" class="deadline-close" data-action="close-deadline-editor" title="Close">×</button>
+          </div>
           <textarea class="deadline-textarea" id="deadlineTextarea" placeholder="One DDL per line..."></textarea>
           <div class="deadline-actions">
             <button type="button" class="deadline-clear" data-action="clear-deadline-date">Clear</button>

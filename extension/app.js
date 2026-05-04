@@ -909,6 +909,13 @@ async function openDeadlineEditor(key) {
   textarea.focus();
 }
 
+async function closeDeadlineEditor() {
+  selectedDeadlineDate = null;
+  const editor = document.getElementById('deadlineEditor');
+  if (editor) editor.style.display = 'none';
+  await renderClockAndCalendar();
+}
+
 
 /* ----------------------------------------------------------------
    DOMAIN & TITLE CLEANUP HELPERS
@@ -1668,6 +1675,17 @@ async function renderDashboard() {
    ---------------------------------------------------------------- */
 
 document.addEventListener('click', async (e) => {
+  const deadlineEditor = document.getElementById('deadlineEditor');
+  if (
+    selectedDeadlineDate &&
+    deadlineEditor &&
+    deadlineEditor.style.display !== 'none' &&
+    !e.target.closest('.deadline-editor') &&
+    !e.target.closest('.mini-calendar')
+  ) {
+    await closeDeadlineEditor();
+  }
+
   // Walk up the DOM to find the nearest element with data-action
   const actionEl = e.target.closest('[data-action]');
   if (!actionEl) return;
@@ -1724,7 +1742,7 @@ document.addEventListener('click', async (e) => {
     const textarea = document.getElementById('deadlineTextarea');
     const lines = textarea ? textarea.value.split(/\r?\n/) : [];
     await setDeadlinesForDate(selectedDeadlineDate, lines);
-    await renderClockAndCalendar();
+    await closeDeadlineEditor();
     showToast('DDL saved');
     return;
   }
@@ -1734,8 +1752,13 @@ document.addEventListener('click', async (e) => {
     await setDeadlinesForDate(selectedDeadlineDate, []);
     const textarea = document.getElementById('deadlineTextarea');
     if (textarea) textarea.value = '';
-    await renderClockAndCalendar();
+    await closeDeadlineEditor();
     showToast('DDL cleared');
+    return;
+  }
+
+  if (action === 'close-deadline-editor') {
+    await closeDeadlineEditor();
     return;
   }
 
