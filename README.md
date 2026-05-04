@@ -29,17 +29,25 @@ Open a new tab and use the Customize panel on the right:
 - Set background: choose a local image. The extension compresses it before storing it locally.
 - Reset background: returns to the default gradient background.
 
-## Chrome Web Store Package
+## Microsoft Edge Add-ons Package
 
 Create a zip containing the contents of `extension/`, not the outer repository folder.
 
 PowerShell:
 
 ```powershell
-Compress-Archive -Path extension\* -DestinationPath tab-desk-chrome-store.zip -Force
+Compress-Archive -Path extension\* -DestinationPath tab-desk-edge-addons.zip -Force
 ```
 
-Upload that zip in the Chrome Web Store Developer Dashboard.
+Upload that zip in Microsoft Partner Center for Microsoft Edge Add-ons.
+
+Official publishing guide:
+
+https://learn.microsoft.com/en-us/microsoft-edge/extensions-chromium/publish/publish-extension
+
+Developer entry point:
+
+https://developer.microsoft.com/microsoft-edge/extensions
 
 ## Store Listing Notes
 
