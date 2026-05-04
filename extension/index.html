@@ -26,13 +26,6 @@
       <!-- "Friday, April 4, 2026" — written by getDateDisplay() in app.js -->
       <div class="date" id="dateDisplay"></div>
     </div>
-    <div class="header-right" aria-label="Time and calendar">
-      <div class="time-panel">
-        <div class="time-now" id="timeNow"></div>
-        <div class="time-zone" id="timeZoneLabel"></div>
-      </div>
-      <div class="mini-calendar" id="miniCalendar"></div>
-    </div>
   </header>
 
   <!-- ================================================================
@@ -87,6 +80,15 @@
     </div>
 
     <!-- RIGHT COLUMN: Saved for Later checklist -->
+    <aside class="right-rail">
+      <div class="side-clock" aria-label="Time and calendar">
+        <div class="time-panel">
+          <div class="time-now" id="timeNow"></div>
+          <div class="time-zone" id="timeZoneLabel"></div>
+        </div>
+        <div class="mini-calendar" id="miniCalendar"></div>
+      </div>
+
     <div class="deferred-column" id="deferredColumn" style="display:none">
       <div class="section-header">
         <h2>Saved for later</h2>
@@ -115,6 +117,7 @@
         </div>
       </div>
     </div>
+    </aside>
 
   </div><!-- end .dashboard-columns -->
 

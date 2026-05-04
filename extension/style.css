@@ -86,10 +86,15 @@ header {
   text-transform: uppercase;
 }
 
-.header-right {
+.header-right,
+.side-clock {
   display: flex;
   align-items: stretch;
   gap: 12px;
+}
+
+.side-clock {
+  flex-direction: column;
 }
 
 .time-panel,
@@ -101,7 +106,7 @@ header {
 }
 
 .time-panel {
-  min-width: 128px;
+  min-width: 0;
   padding: 13px 16px;
   display: flex;
   flex-direction: column;
@@ -127,7 +132,7 @@ header {
 }
 
 .mini-calendar {
-  width: 190px;
+  width: 100%;
   padding: 10px 12px 12px;
 }
 
@@ -1144,13 +1149,22 @@ footer { animation: fadeUp 0.5s ease 0.65s both; }
   padding-right: 4px;
 }
 
+.right-rail {
+  width: 280px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
 /* Saved for later column — fixed width on the right, scrolls independently */
 .deferred-column {
-  width: 280px;
+  width: 100%;
   flex-shrink: 0;
   position: static;
   max-height: none;
-  overflow-y: auto;
+  overflow-y: visible;
 }
 
 /* On narrow screens, stack vertically */
@@ -1184,6 +1198,7 @@ footer { animation: fadeUp 0.5s ease 0.65s both; }
 
   .favorites-column,
   .dashboard-columns .active-section,
+  .right-rail,
   .deferred-column {
     width: 100%;
     max-width: none;
