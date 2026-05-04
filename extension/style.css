@@ -107,7 +107,7 @@ header {
 
 .time-panel {
   min-width: 0;
-  padding: 13px 16px;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -115,7 +115,7 @@ header {
 
 .time-now {
   font-family: 'Newsreader', serif;
-  font-size: 34px;
+  font-size: 48px;
   font-weight: 300;
   line-height: 1;
   color: var(--ink);
@@ -123,8 +123,8 @@ header {
 }
 
 .time-zone {
-  margin-top: 6px;
-  font-size: 10px;
+  margin-top: 8px;
+  font-size: 11px;
   color: var(--muted);
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -133,15 +133,15 @@ header {
 
 .mini-calendar {
   width: 100%;
-  padding: 10px 12px 12px;
+  padding: 14px 16px 16px;
 }
 
 .calendar-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
-  font-size: 12px;
+  margin-bottom: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--ink);
 }
@@ -155,24 +155,24 @@ header {
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 3px;
+  gap: 5px;
 }
 
 .calendar-weekdays {
-  margin-bottom: 4px;
+  margin-bottom: 6px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 600;
   text-align: center;
 }
 
 .calendar-day {
-  height: 20px;
-  border-radius: 5px;
+  height: 28px;
+  border-radius: 7px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
@@ -1150,10 +1150,10 @@ footer { animation: fadeUp 0.5s ease 0.65s both; }
 }
 
 .right-rail {
-  width: 280px;
+  width: 340px;
   position: fixed;
   top: 120px;
-  right: clamp(24px, 4vw, 72px);
+  left: clamp(24px, 4vw, 72px);
   max-height: calc(100vh - 160px);
   overflow-y: auto;
   z-index: 3;
@@ -1176,7 +1176,7 @@ footer { animation: fadeUp 0.5s ease 0.65s both; }
 @media (max-width: 1500px) {
   .right-rail {
     position: static;
-    width: 280px;
+    width: 320px;
     max-height: none;
     flex-shrink: 0;
   }
