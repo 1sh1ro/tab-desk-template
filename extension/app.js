@@ -794,7 +794,46 @@ function getDateDisplay() {
   });
 }
 
-function renderClockAndCalendar() {
+let calendarViewDate = new Date();
+let selectedDeadlineDate = null;
+
+function dateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function parseDateKey(key) {
+  const [year, month, day] = String(key || '').split('-').map(Number);
+  if (!year || !month || !day) return null;
+  return new Date(year, month - 1, day);
+}
+
+function formatDeadlineDate(key) {
+  const date = parseDateKey(key);
+  if (!date) return '';
+  return date.toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
+async function getDeadlines() {
+  const { deadlines = {} } = await chrome.storage.local.get('deadlines');
+  return deadlines && typeof deadlines === 'object' ? deadlines : {};
+}
+
+async function setDeadlinesForDate(key, lines) {
+  const deadlines = await getDeadlines();
+  const clean = lines.map(line => line.trim()).filter(Boolean);
+  if (clean.length === 0) delete deadlines[key];
+  else deadlines[key] = clean;
+  await chrome.storage.local.set({ deadlines });
+}
+
+async function renderClockAndCalendar() {
   const now = new Date();
   const timeEl = document.getElementById('timeNow');
   const zoneEl = document.getElementById('timeZoneLabel');
@@ -815,10 +854,11 @@ function renderClockAndCalendar() {
 
   if (!calendarEl) return;
 
-  const year = now.getFullYear();
-  const month = now.getMonth();
-  const today = now.getDate();
-  const monthName = now.toLocaleDateString('en-US', { month: 'long' });
+  const deadlines = await getDeadlines();
+  const year = calendarViewDate.getFullYear();
+  const month = calendarViewDate.getMonth();
+  const todayKey = dateKey(now);
+  const monthName = calendarViewDate.toLocaleDateString('en-US', { month: 'long' });
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const firstDay = new Date(year, month, 1).getDay();
   const cells = [];
@@ -828,19 +868,45 @@ function renderClockAndCalendar() {
   }
 
   for (let day = 1; day <= daysInMonth; day++) {
-    cells.push(`<span class="calendar-day${day === today ? ' today' : ''}">${day}</span>`);
+    const key = dateKey(new Date(year, month, day));
+    const dayDeadlines = deadlines[key] || [];
+    const classes = [
+      'calendar-day',
+      key === todayKey ? 'today' : '',
+      dayDeadlines.length ? 'has-deadline' : '',
+      key === selectedDeadlineDate ? 'selected' : '',
+    ].filter(Boolean).join(' ');
+    const tooltip = dayDeadlines.length ? ` title="${escapeHtml(dayDeadlines.join('\n'))}"` : '';
+    cells.push(`<button type="button" class="${classes}" data-action="edit-deadline-date" data-date="${key}"${tooltip}>${day}</button>`);
   }
 
   calendarEl.innerHTML = `
     <div class="calendar-top">
+      <button type="button" class="calendar-nav" data-action="calendar-prev" title="Previous month">&lt;</button>
       <span>${monthName}</span>
       <span>${year}</span>
+      <button type="button" class="calendar-nav" data-action="calendar-next" title="Next month">&gt;</button>
     </div>
     <div class="calendar-weekdays">
       <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
     </div>
     <div class="calendar-grid">${cells.join('')}</div>
   `;
+}
+
+async function openDeadlineEditor(key) {
+  selectedDeadlineDate = key;
+  const editor = document.getElementById('deadlineEditor');
+  const title = document.getElementById('deadlineEditorTitle');
+  const textarea = document.getElementById('deadlineTextarea');
+  if (!editor || !textarea) return;
+
+  const deadlines = await getDeadlines();
+  if (title) title.textContent = `DDL · ${formatDeadlineDate(key)}`;
+  textarea.value = (deadlines[key] || []).join('\n');
+  editor.style.display = 'block';
+  await renderClockAndCalendar();
+  textarea.focus();
 }
 
 
@@ -1437,7 +1503,7 @@ async function renderStaticDashboard() {
   const dateEl     = document.getElementById('dateDisplay');
   if (greetingEl) greetingEl.textContent = getGreeting();
   if (dateEl)     dateEl.textContent     = getDateDisplay();
-  renderClockAndCalendar();
+  await renderClockAndCalendar();
 
   // --- Fetch tabs ---
   await fetchOpenTabs();
@@ -1632,6 +1698,44 @@ document.addEventListener('click', async (e) => {
     await removeFavorite(id);
     await renderFavoritesSection();
     showToast('Favorite removed');
+    return;
+  }
+
+  // ---- Calendar DDL actions ----
+  if (action === 'calendar-prev' || action === 'calendar-next') {
+    calendarViewDate = new Date(
+      calendarViewDate.getFullYear(),
+      calendarViewDate.getMonth() + (action === 'calendar-next' ? 1 : -1),
+      1
+    );
+    await renderClockAndCalendar();
+    return;
+  }
+
+  if (action === 'edit-deadline-date') {
+    const key = actionEl.dataset.date;
+    if (!key) return;
+    await openDeadlineEditor(key);
+    return;
+  }
+
+  if (action === 'save-deadline-date') {
+    if (!selectedDeadlineDate) return;
+    const textarea = document.getElementById('deadlineTextarea');
+    const lines = textarea ? textarea.value.split(/\r?\n/) : [];
+    await setDeadlinesForDate(selectedDeadlineDate, lines);
+    await renderClockAndCalendar();
+    showToast('DDL saved');
+    return;
+  }
+
+  if (action === 'clear-deadline-date') {
+    if (!selectedDeadlineDate) return;
+    await setDeadlinesForDate(selectedDeadlineDate, []);
+    const textarea = document.getElementById('deadlineTextarea');
+    if (textarea) textarea.value = '';
+    await renderClockAndCalendar();
+    showToast('DDL cleared');
     return;
   }
 
@@ -1971,4 +2075,4 @@ document.addEventListener('submit', async (e) => {
    INITIALIZE
    ---------------------------------------------------------------- */
 renderDashboard();
-setInterval(renderClockAndCalendar, 30000);
+setInterval(() => { renderClockAndCalendar(); }, 30000);

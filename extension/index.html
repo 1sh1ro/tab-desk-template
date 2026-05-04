@@ -87,6 +87,14 @@
           <div class="time-zone" id="timeZoneLabel"></div>
         </div>
         <div class="mini-calendar" id="miniCalendar"></div>
+        <div class="deadline-editor" id="deadlineEditor" style="display:none">
+          <div class="deadline-editor-title" id="deadlineEditorTitle"></div>
+          <textarea class="deadline-textarea" id="deadlineTextarea" placeholder="One DDL per line..."></textarea>
+          <div class="deadline-actions">
+            <button type="button" class="deadline-clear" data-action="clear-deadline-date">Clear</button>
+            <button type="button" class="deadline-save" data-action="save-deadline-date">Save</button>
+          </div>
+        </div>
       </div>
 
     <div class="deferred-column" id="deferredColumn" style="display:none">
